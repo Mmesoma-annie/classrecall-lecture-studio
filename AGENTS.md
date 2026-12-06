@@ -36,3 +36,4 @@ use the editor.
 - Only `local` recordings (made on this device) are editable/deletable; deleteRecording removes the IndexedDB video before metadata. Why: sample lectures are not the user's and a failed delete must not orphan data.
 - Recorder lifecycle lives in a focused hook with browser-safe camera constraint helpers; camera replacement is allowed only outside a recording session to keep captured tracks stable.
 - Store a review draft under a reserved IndexedDB video-store key and block navigation until capture stops and the draft is durable; this preserves unsaved review footage without altering existing lecture metadata or bookmarks.
+- Constrain lecture grids with explicit shrinkable tracks and min-width: 0; only the tab navigation scrolls horizontally, so narrow screens retain access to all content without widening the page.

@@ -40,22 +40,22 @@ export function LectureCard({ lecture }: { lecture: Lecture }) {
   const saved = useStore((s) => s.savedLectures.includes(lecture.id));
   const c = courseOf(lecture.courseId);
   return (
-    <div className="group rounded-2xl bg-card p-3 shadow-card transition-shadow hover:shadow-lg">
+    <div className="group min-w-0 rounded-2xl bg-card p-3 shadow-card transition-shadow hover:shadow-lg">
       <Link to="/lectures/$id" params={{ id: lecture.id }} aria-label={`Play ${lecture.title}`}>
         <Thumb lecture={lecture} />
       </Link>
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-1">
+      <div className="mt-3 grid min-w-0 grid-cols-1 gap-2 px-1 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <Link to="/lectures/$id" params={{ id: lecture.id }} className="block truncate font-semibold hover:text-primary">
+          <Link to="/lectures/$id" params={{ id: lecture.id }} className="block [overflow-wrap:anywhere] font-semibold hover:text-primary sm:truncate">
             {lecture.title}
           </Link>
-          <p className="truncate text-sm text-muted-foreground">{lecture.lecturer}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 whitespace-nowrap text-xs text-muted-foreground">
-            <span className="font-medium text-purple">{c?.name}</span>· {fmtDate(lecture.date)}
-            <Clock className="h-3 w-3" /> {fmtTime(lecture.duration)}
+          <p className="[overflow-wrap:anywhere] text-sm text-muted-foreground sm:truncate">{lecture.lecturer}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+            <span className="min-w-0 [overflow-wrap:anywhere] font-medium text-purple">{c?.name}</span><span>· {fmtDate(lecture.date)}</span>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap"><Clock className="h-3 w-3 shrink-0" /> {fmtTime(lecture.duration)}</span>
           </p>
         </div>
-        <div className="flex shrink-0 self-start">
+        <div className="flex shrink-0 justify-self-end self-start">
         <RecordingActions lecture={lecture} compact />
         <button
           onClick={() => actions.toggleSaved(lecture.id)}

@@ -110,7 +110,7 @@ function Landing() {
             })}
           </ul>
         </div>
-        <div className="rounded-2xl border-2 border-cyan/40 bg-background p-6">
+        <div className="min-w-0 rounded-2xl border-2 border-cyan/40 bg-background p-6">
           <ShieldCheck className="h-8 w-8 text-cyan" />
           <h3 className="mt-3 text-xl font-semibold text-navy">Privacy and permission</h3>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -118,7 +118,7 @@ function Landing() {
             don't want to be filmed. ClassRecall asks for camera and microphone access only when you start recording, and
             your recordings stay on your own device — they are never uploaded.
           </p>
-          <Button asChild className="mt-5" variant="outline"><Link to="/about">Read about responsible recording</Link></Button>
+          <Button asChild className="mt-5 h-auto min-h-9 max-w-full whitespace-normal text-center" variant="outline"><Link to="/about">Read about responsible recording</Link></Button>
         </div>
       </section>
       <Footer />

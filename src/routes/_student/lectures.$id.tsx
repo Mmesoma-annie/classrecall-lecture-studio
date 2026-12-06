@@ -77,38 +77,46 @@ function LectureDetail() {
   const related = all.filter((l) => l.courseId === lecture.courseId && l.id !== lecture.id).slice(0, 3);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
-        <div className="overflow-hidden rounded-2xl bg-navy">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="min-w-0 space-y-4 lg:col-span-2">
+        <div className="w-full min-w-0 overflow-hidden rounded-2xl bg-navy">
           {missing ? (
             <div className="flex aspect-video items-center justify-center p-6 text-center text-navy-foreground">This recording's video is no longer stored on this device.</div>
           ) : (
-            <video ref={video} src={src} controls playsInline className="aspect-video w-full" onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} />
+            <video ref={video} src={src} controls playsInline className="block aspect-video w-full max-w-full" onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} />
           )}
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p className="text-sm font-semibold text-purple">{c?.code} · {c?.name}</p>
             <h1 className="text-2xl font-bold text-navy">{lecture.title}</h1>
             <p className="text-sm text-muted-foreground">{lecture.lecturer} · {fmtDate(lecture.date)} · {fmtTime(lecture.duration)}</p>
           </div>
-          <Button variant={saved ? "default" : "outline"} onClick={() => actions.toggleSaved(lecture.id)} aria-pressed={saved}>
+          <Button className="shrink-0 self-start" variant={saved ? "default" : "outline"} onClick={() => actions.toggleSaved(lecture.id)} aria-pressed={saved}>
             <Bookmark className={cn(saved && "fill-current")} /> {saved ? "Saved" : "Save"}
           </Button>
         </div>
-        <p>{lecture.description}</p>
+        <p className="[overflow-wrap:anywhere]">{lecture.description}</p>
         <RecordingActions lecture={lecture} onDeleted={() => void navigate({ to: "/lectures" })} />
-        <Tabs defaultValue="bookmarks" className="rounded-2xl bg-card p-4 shadow-card">
-          <TabsList>
+        <Tabs defaultValue="bookmarks" className="min-w-0 rounded-2xl bg-card p-4 shadow-card">
+          <div className="max-w-full overflow-x-auto" onFocus={(e) => {
+            const container = e.currentTarget;
+            const tab = e.target.getBoundingClientRect();
+            const bounds = container.getBoundingClientRect();
+            if (tab.left < bounds.left) container.scrollBy({ left: tab.left - bounds.left });
+            else if (tab.right > bounds.right) container.scrollBy({ left: tab.right - bounds.right });
+          }}>
+          <TabsList className="w-max">
             <TabsTrigger value="bookmarks">Bookmarks ({moments.length})</TabsTrigger>
             <TabsTrigger value="transcript">Transcript (soon)</TabsTrigger>
             <TabsTrigger value="summary">Summary (soon)</TabsTrigger>
           </TabsList>
+          </div>
           <TabsContent value="transcript" className="pt-3"><ComingSoon what="Speech-to-text transcription" /></TabsContent>
           <TabsContent value="summary" className="pt-3"><ComingSoon what="Lecture summarisation" /></TabsContent>
           <TabsContent value="bookmarks" className="pt-3">
             <div className="flex flex-col gap-2 sm:flex-row">
-              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} placeholder="Note for this moment (optional)" aria-label="Bookmark note" className="h-10 flex-1 rounded-lg border px-3 text-sm" />
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} placeholder="Note for this moment (optional)" aria-label="Bookmark note" className="h-10 w-full min-w-0 flex-none rounded-lg border px-3 text-sm sm:flex-1" />
               <Button onClick={addMoment}><BookmarkPlus /> Bookmark {fmtTime(now)}</Button>
             </div>
             <ul className="mt-3 space-y-2">
@@ -124,7 +132,7 @@ function LectureDetail() {
           </TabsContent>
         </Tabs>
       </div>
-      <aside className="space-y-4">
+      <aside className="min-w-0 space-y-4">
         <h2 className="font-semibold text-navy">Related lectures</h2>
         {related.length ? related.map((l) => <LectureCard key={l.id} lecture={l} />) : <p className="text-sm text-muted-foreground">No other lectures in this course yet.</p>}
       </aside>
