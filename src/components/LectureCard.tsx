@@ -3,6 +3,7 @@ import { Bookmark, Play, Clock } from "lucide-react";
 import { courseOf, fmtDate, fmtTime, type Lecture } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { RecordingActions } from "./RecordingActions";
 
 const tone: Record<string, string> = {
   primary: "bg-primary",
@@ -54,6 +55,8 @@ export function LectureCard({ lecture }: { lecture: Lecture }) {
             <Clock className="h-3 w-3" /> {fmtTime(lecture.duration)}
           </p>
         </div>
+        <div className="flex shrink-0 self-start">
+        <RecordingActions lecture={lecture} compact />
         <button
           onClick={() => actions.toggleSaved(lecture.id)}
           aria-label={saved ? "Remove bookmark" : "Bookmark lecture"}
@@ -62,6 +65,7 @@ export function LectureCard({ lecture }: { lecture: Lecture }) {
         >
           <Bookmark className={cn("h-5 w-5", saved && "fill-purple text-purple")} />
         </button>
+        </div>
       </div>
     </div>
   );

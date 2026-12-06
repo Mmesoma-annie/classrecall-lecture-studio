@@ -23,8 +23,8 @@ const features = [
   { icon: Video, title: "Record lectures", text: "Capture video and audio of your class straight from your browser." },
   { icon: FolderOpen, title: "Organise by course", text: "Every recording is filed under its course, lecturer and date." },
   { icon: PlayCircle, title: "Replay anytime", text: "Watch again at your own pace, wherever you are." },
-  { icon: FileText, title: "Transcripts", text: "Read along and jump to any moment from the transcript." },
-  { icon: BrainCircuit, title: "AI summaries", text: "Get the key points of a lecture at a glance (sample preview)." },
+  { icon: FileText, title: "Transcripts", text: "Coming soon: real speech-to-text transcripts of your recordings." },
+  { icon: BrainCircuit, title: "AI summaries", text: "Coming soon: summaries generated from your actual recordings." },
   { icon: Bookmark, title: "Bookmarks", text: "Save important moments and revisit them before exams." },
 ];
 
@@ -43,7 +43,7 @@ function Landing() {
             </h1>
             <p className="mt-5 max-w-lg text-lg opacity-80">
               ClassRecall helps students record classroom lectures, organise recordings, replay lessons and revise
-              using transcripts, summaries and bookmarks — all in one place.
+              using bookmarks — with transcripts and summaries coming soon — all in one place.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-cyan text-navy hover:bg-cyan/90">

@@ -24,12 +24,12 @@ const sections: [string, string[]][] = [
   ]],
   ["Our solution", [
     "ClassRecall lets students record lectures with permission and keep them organised by course.",
-    "Recordings can be replayed at any time, with transcripts, summaries and bookmarks for revision.",
+    "Recordings can be replayed at any time, with bookmarks for revision.",
   ]],
   ["Main features", [
     "In-browser video and audio recording with pause and resume.",
     "Lecture library with search and course filters.",
-    "Transcript and AI summary views (sample content in this prototype).",
+    "Edit or delete your own recordings at any time.",
     "Saved lectures and bookmarked moments.",
   ]],
   ["Benefits to students", [
@@ -44,7 +44,7 @@ const sections: [string, string[]][] = [
     "In this prototype, recordings stay in your browser and are never uploaded.",
   ]],
   ["Future development", [
-    "Live AI transcription and summaries.",
+    "Real speech-to-text transcripts and summaries of your recordings.",
     "Native mobile app for Android and iOS.",
     "Secure cloud sync and sharing with study groups.",
     "Lecturer accounts, course integration and quizzes generated from lectures.",

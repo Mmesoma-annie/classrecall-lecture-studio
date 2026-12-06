@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { sampleLectures, type Lecture } from "./data";
 import type { RecordingDraft } from "./recording";
 
+export type RecordingEdit = Pick<Lecture, "title" | "courseId" | "lecturer" | "description">;
 export type Moment = { id: string; lectureId: string; time: number; note: string; createdAt: number };
 type State = {
   savedLectures: string[];
@@ -89,6 +90,8 @@ export const actions = {
         studyLog: { ...s.studyLog, [day]: (s.studyLog[day] ?? 0) + 5 },
       };
     }),
+  updateRecording: (id: string, patch: RecordingEdit) =>
+    set((s) => ({ ...s, recordings: s.recordings.map((r) => (r.id === id && r.local ? { ...r, ...patch, id: r.id, local: true } : r)) })),
   addRecording: (l: Lecture) => set((s) => ({ ...s, recordings: [l, ...s.recordings] })),
   removeRecording: (id: string) =>
     set((s) => ({
@@ -99,6 +102,14 @@ export const actions = {
       history: s.history.filter((h) => h.lectureId !== id),
     })),
 };
+
+/** Deletes the video first, then metadata, so a failed delete leaves the recording intact. Only device-owned recordings. */
+export async function deleteRecording(id: string) {
+  const r = state.recordings.find((x) => x.id === id);
+  if (!r?.local) throw new Error("Only your own recordings can be deleted");
+  await deleteVideo(id);
+  actions.removeRecording(id);
+}
 
 // IndexedDB storage for recorded video blobs
 const DB = "classrecall";
