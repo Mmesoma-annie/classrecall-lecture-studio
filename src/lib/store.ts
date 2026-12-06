@@ -1,0 +1,131 @@
+import { useSyncExternalStore } from "react";
+import { sampleLectures, type Lecture } from "./data";
+
+export type Moment = { id: string; lectureId: string; time: number; note: string; createdAt: number };
+type State = {
+  savedLectures: string[];
+  moments: Moment[];
+  history: { lectureId: string; at: number }[];
+  recordings: Lecture[];
+  studyLog: Record<string, number>; // yyyy-mm-dd -> minutes
+};
+
+const KEY = "classrecall:v1";
+const initial: State = {
+  savedLectures: ["l1", "l4"],
+  moments: [
+    { id: "m1", lectureId: "l1", time: 90, note: "Definition of a node — exam!", createdAt: 1 },
+    { id: "m2", lectureId: "l4", time: 240, note: "Linear independence example", createdAt: 2 },
+  ],
+  history: [
+    { lectureId: "l3", at: 3 },
+    { lectureId: "l6", at: 2 },
+    { lectureId: "l4", at: 1 },
+  ],
+  recordings: [],
+  studyLog: {},
+};
+
+let state: State = initial;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = { ...initial, ...(JSON.parse(raw) as Partial<State>) };
+  } catch {
+    /* ignore corrupt storage */
+  }
+}
+
+function set(fn: (s: State) => State) {
+  load();
+  state = fn(state);
+  localStorage.setItem(KEY, JSON.stringify(state));
+  listeners.forEach((l) => l());
+}
+
+export function useStore<T>(sel: (s: State) => T): T {
+  return useSyncExternalStore(
+    (cb) => {
+      load();
+      listeners.add(cb);
+      queueMicrotask(cb);
+      return () => listeners.delete(cb);
+    },
+    () => sel(state),
+    () => sel(initial),
+  );
+}
+
+export function useAllLectures() {
+  const recs = useStore((s) => s.recordings);
+  return [...recs, ...sampleLectures];
+}
+
+export const actions = {
+  toggleSaved: (id: string) =>
+    set((s) => ({
+      ...s,
+      savedLectures: s.savedLectures.includes(id) ? s.savedLectures.filter((x) => x !== id) : [id, ...s.savedLectures],
+    })),
+  addMoment: (lectureId: string, time: number, note: string) =>
+    set((s) => ({
+      ...s,
+      moments: [{ id: crypto.randomUUID(), lectureId, time, note, createdAt: Date.now() }, ...s.moments],
+    })),
+  removeMoment: (id: string) => set((s) => ({ ...s, moments: s.moments.filter((m) => m.id !== id) })),
+  watched: (lectureId: string) =>
+    set((s) => {
+      const day = new Date().toISOString().slice(0, 10);
+      return {
+        ...s,
+        history: [{ lectureId, at: Date.now() }, ...s.history.filter((h) => h.lectureId !== lectureId)].slice(0, 20),
+        studyLog: { ...s.studyLog, [day]: (s.studyLog[day] ?? 0) + 5 },
+      };
+    }),
+  addRecording: (l: Lecture) => set((s) => ({ ...s, recordings: [l, ...s.recordings] })),
+  removeRecording: (id: string) =>
+    set((s) => ({
+      ...s,
+      recordings: s.recordings.filter((r) => r.id !== id),
+      savedLectures: s.savedLectures.filter((x) => x !== id),
+      moments: s.moments.filter((m) => m.lectureId !== id),
+      history: s.history.filter((h) => h.lectureId !== id),
+    })),
+};
+
+// IndexedDB storage for recorded video blobs
+const DB = "classrecall";
+function db(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("videos");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+export async function saveVideo(id: string, blob: Blob) {
+  const d = await db();
+  await new Promise<void>((res, rej) => {
+    const tx = d.transaction("videos", "readwrite");
+    tx.objectStore("videos").put(blob, id);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+export async function getVideo(id: string): Promise<Blob | undefined> {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const r = d.transaction("videos").objectStore("videos").get(id);
+    r.onsuccess = () => res(r.result as Blob | undefined);
+    r.onerror = () => rej(r.error);
+  });
+}
+export async function deleteVideo(id: string) {
+  const d = await db();
+  d.transaction("videos", "readwrite").objectStore("videos").delete(id);
+}

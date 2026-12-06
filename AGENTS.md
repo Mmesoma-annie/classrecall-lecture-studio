@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## ClassRecall rules
+- All app data is client-side: metadata in localStorage via src/lib/store.ts, recorded video blobs in IndexedDB — MVP has no backend by request.
+- Student app pages live under the pathless `_student` layout (AppShell sidebar); landing and about use PublicHeader.
+- Transcript/summary content is sample data and must stay labelled as such until real AI processing exists.

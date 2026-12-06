@@ -10,33 +10,118 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StudentRouteImport } from './routes/_student'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as StudentBookmarksRouteImport } from './routes/_student/bookmarks'
+import { Route as StudentDashboardRouteImport } from './routes/_student/dashboard'
+import { Route as StudentRecordRouteImport } from './routes/_student/record'
+import { Route as StudentLecturesIndexRouteImport } from './routes/_student/lectures.index'
+import { Route as StudentLecturesIdRouteImport } from './routes/_student/lectures.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudentRoute = StudentRouteImport.update({
+  id: '/_student',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentBookmarksRoute = StudentBookmarksRouteImport.update({
+  id: '/bookmarks',
+  path: '/bookmarks',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentDashboardRoute = StudentDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentRecordRoute = StudentRecordRouteImport.update({
+  id: '/record',
+  path: '/record',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentLecturesIndexRoute = StudentLecturesIndexRouteImport.update({
+  id: '/lectures/',
+  path: '/lectures/',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentLecturesIdRoute = StudentLecturesIdRouteImport.update({
+  id: '/lectures/$id',
+  path: '/lectures/$id',
+  getParentRoute: () => StudentRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bookmarks': typeof StudentBookmarksRoute
+  '/dashboard': typeof StudentDashboardRoute
+  '/record': typeof StudentRecordRoute
+  '/lectures/$id': typeof StudentLecturesIdRoute
+  '/lectures/': typeof StudentLecturesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bookmarks': typeof StudentBookmarksRoute
+  '/dashboard': typeof StudentDashboardRoute
+  '/record': typeof StudentRecordRoute
+  '/lectures/$id': typeof StudentLecturesIdRoute
+  '/lectures': typeof StudentLecturesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_student': typeof StudentRouteWithChildren
+  '/about': typeof AboutRoute
+  '/_student/bookmarks': typeof StudentBookmarksRoute
+  '/_student/dashboard': typeof StudentDashboardRoute
+  '/_student/record': typeof StudentRecordRoute
+  '/_student/lectures/$id': typeof StudentLecturesIdRoute
+  '/_student/lectures/': typeof StudentLecturesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/bookmarks'
+    | '/dashboard'
+    | '/record'
+    | '/lectures/$id'
+    | '/lectures/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/bookmarks'
+    | '/dashboard'
+    | '/record'
+    | '/lectures/$id'
+    | '/lectures'
+  id:
+    | '__root__'
+    | '/'
+    | '/_student'
+    | '/about'
+    | '/_student/bookmarks'
+    | '/_student/dashboard'
+    | '/_student/record'
+    | '/_student/lectures/$id'
+    | '/_student/lectures/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StudentRoute: typeof StudentRouteWithChildren
+  AboutRoute: typeof AboutRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +133,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_student': {
+      id: '/_student'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof StudentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_student/bookmarks': {
+      id: '/_student/bookmarks'
+      path: '/bookmarks'
+      fullPath: '/bookmarks'
+      preLoaderRoute: typeof StudentBookmarksRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/_student/dashboard': {
+      id: '/_student/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof StudentDashboardRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/_student/record': {
+      id: '/_student/record'
+      path: '/record'
+      fullPath: '/record'
+      preLoaderRoute: typeof StudentRecordRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/_student/lectures/': {
+      id: '/_student/lectures/'
+      path: '/lectures'
+      fullPath: '/lectures/'
+      preLoaderRoute: typeof StudentLecturesIndexRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/_student/lectures/$id': {
+      id: '/_student/lectures/$id'
+      path: '/lectures/$id'
+      fullPath: '/lectures/$id'
+      preLoaderRoute: typeof StudentLecturesIdRouteImport
+      parentRoute: typeof StudentRoute
+    }
   }
 }
 
+interface StudentRouteChildren {
+  StudentBookmarksRoute: typeof StudentBookmarksRoute
+  StudentDashboardRoute: typeof StudentDashboardRoute
+  StudentRecordRoute: typeof StudentRecordRoute
+  StudentLecturesIdRoute: typeof StudentLecturesIdRoute
+  StudentLecturesIndexRoute: typeof StudentLecturesIndexRoute
+}
+
+const StudentRouteChildren: StudentRouteChildren = {
+  StudentBookmarksRoute: StudentBookmarksRoute,
+  StudentDashboardRoute: StudentDashboardRoute,
+  StudentRecordRoute: StudentRecordRoute,
+  StudentLecturesIdRoute: StudentLecturesIdRoute,
+  StudentLecturesIndexRoute: StudentLecturesIndexRoute,
+}
+
+const StudentRouteWithChildren =
+  StudentRoute._addFileChildren(StudentRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StudentRoute: StudentRouteWithChildren,
+  AboutRoute: AboutRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
