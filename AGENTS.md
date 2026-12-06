@@ -33,3 +33,5 @@ use the editor.
 - All app data is client-side: metadata in localStorage via src/lib/store.ts, recorded video blobs in IndexedDB — MVP has no backend by request.
 - Student app pages live under the pathless `_student` layout (AppShell sidebar); landing and about use PublicHeader.
 - Transcript/summary content is sample data and must stay labelled as such until real AI processing exists.
+- Recorder lifecycle lives in a focused hook with browser-safe camera constraint helpers; camera replacement is allowed only outside a recording session to keep captured tracks stable.
+- Store a review draft under a reserved IndexedDB video-store key and block navigation until capture stops and the draft is durable; this preserves unsaved review footage without altering existing lecture metadata or bookmarks.

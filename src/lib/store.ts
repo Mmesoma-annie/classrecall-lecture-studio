@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { sampleLectures, type Lecture } from "./data";
+import type { RecordingDraft } from "./recording";
 
 export type Moment = { id: string; lectureId: string; time: number; note: string; createdAt: number };
 type State = {
@@ -43,8 +44,9 @@ function load() {
 
 function set(fn: (s: State) => State) {
   load();
-  state = fn(state);
-  localStorage.setItem(KEY, JSON.stringify(state));
+  const next = fn(state);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  state = next;
   listeners.forEach((l) => l());
 }
 
@@ -110,22 +112,65 @@ function db(): Promise<IDBDatabase> {
 }
 export async function saveVideo(id: string, blob: Blob) {
   const d = await db();
-  await new Promise<void>((res, rej) => {
+  try { await new Promise<void>((res, rej) => {
     const tx = d.transaction("videos", "readwrite");
     tx.objectStore("videos").put(blob, id);
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
-  });
+    tx.onabort = () => rej(tx.error);
+  }); } finally { d.close(); }
 }
 export async function getVideo(id: string): Promise<Blob | undefined> {
   const d = await db();
-  return new Promise((res, rej) => {
+  try { return await new Promise<Blob | undefined>((res, rej) => {
     const r = d.transaction("videos").objectStore("videos").get(id);
     r.onsuccess = () => res(r.result as Blob | undefined);
     r.onerror = () => rej(r.error);
-  });
+  }); } finally { d.close(); }
 }
 export async function deleteVideo(id: string) {
   const d = await db();
-  d.transaction("videos", "readwrite").objectStore("videos").delete(id);
+  try { await new Promise<void>((resolve, reject) => {
+    const tx = d.transaction("videos", "readwrite");
+    tx.objectStore("videos").delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  }); } finally { d.close(); }
+}
+
+const DRAFT_KEY = "__recording-review-draft__";
+export async function saveRecordingDraft(draft: RecordingDraft) {
+  const d = await db();
+  try { await new Promise<void>((resolve, reject) => {
+    const tx = d.transaction("videos", "readwrite");
+    tx.objectStore("videos").put(draft, DRAFT_KEY);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  }); } finally { d.close(); }
+}
+export async function getRecordingDraft(): Promise<RecordingDraft | undefined> {
+  const d = await db();
+  try { return await new Promise<RecordingDraft | undefined>((resolve, reject) => {
+    const request = d.transaction("videos").objectStore("videos").get(DRAFT_KEY);
+    request.onsuccess = () => resolve(request.result as RecordingDraft | undefined);
+    request.onerror = () => reject(request.error);
+  }); } finally { d.close(); }
+}
+export const deleteRecordingDraft = () => deleteVideo(DRAFT_KEY);
+
+export async function recordingStorageBytes(): Promise<number> {
+  const d = await db();
+  try { return await new Promise<number>((resolve, reject) => {
+    let bytes = 0;
+    const request = d.transaction("videos").objectStore("videos").openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) { resolve(bytes); return; }
+      if (cursor.value instanceof Blob) bytes += cursor.value.size;
+      cursor.continue();
+    };
+    request.onerror = () => reject(request.error);
+  }); } finally { d.close(); }
 }

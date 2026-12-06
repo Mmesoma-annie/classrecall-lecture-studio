@@ -1,10 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Camera, Pause, Play, Save, Square, Trash2, Video, AlertTriangle } from "lucide-react";
+import { createFileRoute, useBlocker, useNavigate } from "@tanstack/react-router";
+import { Camera, Circle, Download, FlipHorizontal2, HardDrive, Mic, MicOff, Pause, Play, Save, Square, Trash2, AlertTriangle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useRecorder } from "@/hooks/use-recorder";
 import { courses, fmtTime } from "@/lib/data";
-import { actions, saveVideo } from "@/lib/store";
+import { validateRecording, type RecordingForm, type VideoQuality } from "@/lib/recording";
+import { actions, deleteRecordingDraft, deleteVideo, recordingStorageBytes, saveVideo, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_student/record")({
@@ -21,112 +23,65 @@ export const Route = createFileRoute("/_student/record")({
   component: Record,
 });
 
-type Phase = "idle" | "preview" | "recording" | "paused" | "stopped";
-
 function Record() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ courseId: "", title: "", lecturer: "" });
-  const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [problem, setProblem] = useState<string>();
-  const [secs, setSecs] = useState(0);
-  const [blob, setBlob] = useState<Blob>();
-  const [blobUrl, setBlobUrl] = useState<string>();
+  const r = useRecorder();
+  const [errors, setErrors] = useState<Partial<Record<keyof RecordingForm, string>>>({});
   const [saving, setSaving] = useState(false);
-  const [supported, setSupported] = useState(true);
-  const live = useRef<HTMLVideoElement>(null);
-  const stream = useRef<MediaStream | null>(null);
-  const rec = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
+  const [discarding, setDiscarding] = useState(false);
+  const [storage, setStorage] = useState<number>();
+  const [quota, setQuota] = useState<number>();
+  const count = useStore((s) => s.recordings.length);
+  const saved = useRef(false);
+  const protectedRecording = r.locked || Boolean(r.blob && !r.draftReady) || saving;
+  useBlocker({
+    shouldBlockFn: () => {
+      if (saved.current || !protectedRecording) return false;
+      toast.error(r.locked ? "Stop recording before leaving this page. Your footage will be kept for review." : "Save or download your recording before leaving, or wait for the review backup to finish.");
+      return true;
+    },
+    enableBeforeUnload: () => !saved.current && protectedRecording,
+  });
 
   useEffect(() => {
-    setSupported(!!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined");
-    return () => stream.current?.getTracks().forEach((t) => t.stop());
-  }, []);
-
-  useEffect(() => {
-    if (phase !== "recording") return;
-    const i = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(i);
-  }, [phase]);
+    void recordingStorageBytes().then(setStorage).catch(() => {});
+    if (navigator.storage?.estimate) void navigator.storage.estimate().then((s) => setQuota(s.quota)).catch(() => {});
+  }, [count]);
 
   const validate = () => {
-    const e: typeof errors = {};
-    if (!form.courseId) e.courseId = "Select a course";
-    if (form.title.trim().length < 3) e.title = "Enter a lecture title (at least 3 characters)";
-    if (form.lecturer.trim().length < 2) e.lecturer = "Enter the lecturer's name";
-    setErrors(e);
-    return !Object.keys(e).length;
+    const next = validateRecording(r.form);
+    setErrors(next);
+    if (Object.keys(next).length) { toast.error("Please complete the lecture details first"); return false; }
+    return true;
   };
-
-  const openCamera = async () => {
-    setProblem(undefined);
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      stream.current = s;
-      if (live.current) { live.current.srcObject = s; void live.current.play(); }
-      setPhase("preview");
-    } catch (err) {
-      const name = err instanceof DOMException ? err.name : "";
-      setProblem(
-        name === "NotAllowedError" ? "Camera or microphone permission was denied. Allow access in your browser's site settings and try again."
-        : name === "NotFoundError" ? "No camera or microphone was found on this device."
-        : "The camera could not be started. Another app may be using it.",
-      );
-    }
-  };
-
-  const start = () => {
-    if (!stream.current) return;
-    if (!validate()) { toast.error("Please complete the lecture details first"); return; }
-    const type = ["video/webm;codecs=vp9,opus", "video/webm", "video/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
-    const r = type ? new MediaRecorder(stream.current, { mimeType: type }) : new MediaRecorder(stream.current);
-    chunks.current = [];
-    r.ondataavailable = (e) => { if (e.data.size) chunks.current.push(e.data); };
-    r.onstop = () => {
-      const b = new Blob(chunks.current, { type: r.mimeType || "video/webm" });
-      if (!b.size) { setProblem("Nothing was captured. Please try recording again."); setPhase("preview"); return; }
-      setBlob(b);
-      setBlobUrl(URL.createObjectURL(b));
-      setPhase("stopped");
-    };
-    r.start(1000);
-    rec.current = r;
-    setSecs(0);
-    setPhase("recording");
-  };
-
-  const pause = () => { rec.current?.pause(); setPhase("paused"); };
-  const resume = () => { rec.current?.resume(); setPhase("recording"); };
-  const stop = () => rec.current?.stop();
-  const discard = () => {
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    setBlob(undefined); setBlobUrl(undefined); setSecs(0);
-    setPhase(stream.current ? "preview" : "idle");
-  };
-
   const save = async () => {
-    if (!blob || !validate()) return;
+    if (!r.blob || saving || !validate()) return;
     setSaving(true);
-    const id = `rec-${Date.now()}`;
+    const id = `rec-${crypto.randomUUID()}`;
+    let metadataSaved = false;
     try {
-      await saveVideo(id, blob);
+      await saveVideo(id, r.blob);
       actions.addRecording({
-        id, title: form.title.trim(), lecturer: form.lecturer.trim(), courseId: form.courseId,
-        date: new Date().toISOString().slice(0, 10), duration: secs, videoUrl: "",
+        id, title: r.form.title.trim(), lecturer: r.form.lecturer.trim(), courseId: r.form.courseId,
+        date: new Date().toISOString().slice(0, 10), duration: r.secs, videoUrl: "",
         description: "Recorded with ClassRecall on this device.", local: true,
       });
-      stream.current?.getTracks().forEach((t) => t.stop());
+      metadataSaved = true;
+      saved.current = true;
+      try { await deleteRecordingDraft(); } catch { /* The saved lecture is already durable. */ }
       toast.success("Recording saved to this device");
-      void navigate({ to: "/lectures/$id", params: { id } });
+      await navigate({ to: "/lectures/$id", params: { id } });
     } catch {
-      toast.error("Could not save the recording. Your device storage may be full.");
+      if (!metadataSaved) {
+        void deleteVideo(id).catch(() => {});
+        toast.error("Could not save the recording. Your device storage may be full. Download a copy to keep it safe.");
+      }
       setSaving(false);
     }
   };
-
   const field = "h-11 w-full rounded-xl border bg-card px-3 outline-hidden focus:ring-2 focus:ring-ring";
-  const locked = phase === "recording" || phase === "paused";
+  const status = { idle: "Camera off", preview: "Ready to record", countdown: "Starting soon", recording: "Recording", paused: "Paused", stopping: "Preparing review…", stopped: "Review recording" }[r.phase];
+  const review = r.phase === "stopped";
 
   return (
     <div className="space-y-6">
@@ -136,70 +91,103 @@ function Record() {
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <form className="space-y-4 rounded-2xl bg-card p-5 shadow-card" onSubmit={(e) => e.preventDefault()} noValidate>
-          <h2 className="font-semibold">Lecture details</h2>
+          <h2 className="font-semibold">{review ? "Recording details" : "Lecture details"}</h2>
           {([
             ["courseId", "Course"],
-            ["title", "Lecture title"],
+            ["title", review ? "Rename recording" : "Lecture title"],
             ["lecturer", "Lecturer"],
           ] as const).map(([k, label]) => (
             <div key={k}>
               <label htmlFor={k} className="mb-1 block text-sm font-medium">{label}</label>
               {k === "courseId" ? (
-                <select id={k} disabled={locked} value={form.courseId} onChange={(e) => setForm({ ...form, courseId: e.target.value })} className={field}>
+                <select id={k} disabled={r.locked || saving || discarding} value={r.form.courseId} onChange={(e) => r.updateForm({ ...r.form, courseId: e.target.value })} className={field}>
                   <option value="">Select a course</option>
                   {courses.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
                 </select>
               ) : (
-                <input id={k} disabled={locked} value={form[k]} maxLength={100} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className={field}
+                <input id={k} disabled={r.locked || saving || discarding} value={r.form[k]} maxLength={100} onChange={(e) => r.updateForm({ ...r.form, [k]: e.target.value })} className={field}
                   placeholder={k === "title" ? "e.g. Introduction to Graphs" : "e.g. Dr. Adaeze Okafor"} />
               )}
               {errors[k] && <p className="mt-1 text-xs text-destructive">{errors[k]}</p>}
             </div>
           ))}
+          {!review && <div>
+            <label htmlFor="quality" className="mb-1 block text-sm font-medium">Video quality</label>
+            <select id="quality" value={r.quality} disabled={r.locked || r.busy} className={field} onChange={(e) => {
+              const quality = e.target.value as VideoQuality;
+              if (r.phase === "preview") void r.openCamera(r.facing, quality);
+              else r.setQuality(quality);
+            }}>
+              <option value="720p">720p</option><option value="1080p">1080p</option>
+            </select>
+            {r.resolution && <p className="mt-1 text-xs text-muted-foreground">Camera resolution: {r.resolution}</p>}
+          </div>}
+          <div className="flex items-start gap-2 border-t pt-4 text-xs text-muted-foreground">
+            <HardDrive className="h-4 w-4 shrink-0" />
+            <div><p>{count} saved {count === 1 ? "recording" : "recordings"}{storage !== undefined ? ` · ${(storage / 1e6).toFixed(1)} MB of video` : ""}</p>
+            {quota !== undefined && <p className="mt-1">Browser storage allowance: approximately {(quota / 1e9).toFixed(1)} GB</p>}</div>
+          </div>
         </form>
 
         <div className="space-y-4 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span role="status" className="flex items-center gap-2 font-semibold text-navy">
+              <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", r.phase === "recording" ? "bg-record motion-safe:animate-pulse" : "bg-muted-foreground")} />{status}
+            </span>
+            {!review && <span className={cn("flex items-center gap-1.5 text-xs", r.mic ? "text-primary" : "text-muted-foreground")}>
+              {r.mic ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}{r.mic ? "Microphone active" : "Microphone off"}
+            </span>}
+          </div>
           <div className="relative overflow-hidden rounded-2xl bg-navy">
-            <video ref={live} muted playsInline className={cn("aspect-video w-full -scale-x-100", phase === "stopped" && "hidden")} />
-            {phase === "stopped" && blobUrl && <video src={blobUrl} controls playsInline className="aspect-video w-full" />}
-            {phase === "idle" && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-navy-foreground">
-                <Camera className="h-10 w-10 text-cyan" />
-                {supported ? (
-                  <>
-                    <p>Turn on your camera to preview before recording.</p>
-                    <Button onClick={openCamera} className="bg-cyan text-navy hover:bg-cyan/90">Enable camera & microphone</Button>
-                  </>
-                ) : (
-                  <p>Recording isn't supported in this browser. Try the latest Chrome, Edge, Firefox or Safari.</p>
-                )}
+            <video ref={r.live} muted autoPlay playsInline className={cn("aspect-video w-full object-contain", r.facing === "user" && "-scale-x-100", review && "hidden")} />
+            {review && r.blobUrl && <video aria-label="Recording review" src={r.blobUrl} controls playsInline className="aspect-video w-full" />}
+            {r.phase === "idle" && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 text-center text-navy-foreground sm:p-6">
+                <Camera className="h-8 w-8 text-cyan sm:h-10 sm:w-10" />
+                {r.supported ? <>
+                  <p className="text-sm">{r.busy ? "Preparing camera…" : "Camera preview"}</p>
+                  <Button disabled={r.busy} onClick={() => void r.openCamera()} className="bg-cyan text-navy hover:bg-cyan/90">Enable camera & microphone</Button>
+                </> : <p className="text-sm">Recording isn't supported in this browser. Try the latest Chrome, Edge, Firefox or Safari.</p>}
               </div>
             )}
-            {locked && (
-              <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-navy/80 px-3 py-1 font-mono text-sm text-navy-foreground">
-                <span className={cn("h-2.5 w-2.5 rounded-full bg-record", phase === "recording" && "animate-pulse")} />
-                {phase === "paused" ? "PAUSED" : "REC"} {fmtTime(secs)}
-              </span>
-            )}
+            {!review && r.phase !== "idle" && <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+              <span className="rounded-md bg-navy/80 px-2 py-1 text-xs text-navy-foreground">{r.facing === "user" ? "Front camera" : "Rear camera"}</span>
+              <Button variant="secondary" size="icon" aria-label="Switch camera" title={r.locked ? "Stop recording before switching cameras" : r.cameraCount === 1 ? "Only one camera available" : "Switch front / rear camera"}
+                disabled={r.locked || r.busy || r.cameraCount === 1} onClick={() => void r.openCamera(r.facing === "user" ? "environment" : "user", r.quality, true)}>
+                <FlipHorizontal2 />
+              </Button>
+            </div>}
+            {r.locked && r.phase !== "countdown" && <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-navy/80 px-3 py-1 font-mono text-sm text-navy-foreground">
+              <span className={cn("h-2.5 w-2.5 rounded-full bg-record", r.phase === "recording" && "motion-safe:animate-pulse")} />
+              {r.phase === "paused" ? "PAUSED" : "REC"} {fmtTime(r.secs)}
+            </span>}
+            {r.phase === "countdown" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-navy/70 text-navy-foreground">
+              <span role="timer" aria-live="assertive" className="text-6xl font-bold">{r.countdown}</span>
+              <Button variant="secondary" onClick={r.cancelCountdown}><X /> Cancel countdown</Button>
+            </div>}
           </div>
-          {problem && (
-            <p role="alert" className="flex gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertTriangle className="h-4 w-4 shrink-0" /> {problem}
-            </p>
-          )}
+          {r.problem && <p role="alert" className="flex gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{r.problem}</p>}
+          {r.notice && <p className="text-sm text-muted-foreground">{r.notice}</p>}
+          {r.locked && <p className="text-xs text-muted-foreground">Stop recording before switching cameras or quality, including when paused.</p>}
+          {r.cameraCount === 1 && !review && <p className="text-xs text-muted-foreground">Only one camera is available on this device.</p>}
           <div className="flex flex-wrap items-center gap-3">
-            {phase === "preview" && <Button onClick={start} className="bg-record hover:bg-record/90"><Video /> Start recording</Button>}
-            {phase === "recording" && <Button variant="outline" onClick={pause}><Pause /> Pause</Button>}
-            {phase === "paused" && <Button variant="outline" onClick={resume}><Play /> Resume</Button>}
-            {locked && <Button onClick={stop} className="bg-navy hover:bg-navy/90"><Square /> Stop</Button>}
-            {phase === "stopped" && (
-              <>
-                <Button onClick={save} disabled={saving}><Save /> {saving ? "Saving…" : "Save recording"}</Button>
-                <Button variant="ghost" onClick={discard}><Trash2 /> Discard</Button>
-                <span className="text-sm text-muted-foreground">Length {fmtTime(secs)} · {((blob?.size ?? 0) / 1e6).toFixed(1)} MB</span>
-              </>
-            )}
+            {r.phase === "preview" && <Button disabled={r.busy} onClick={() => { if (validate()) r.startCountdown(); }} size="lg" className="h-14 bg-record px-6 text-base text-primary-foreground hover:bg-record/90"><Circle className="fill-current" /> Start recording</Button>}
+            {r.phase === "recording" && <Button size="lg" variant="outline" onClick={r.pause}><Pause /> Pause</Button>}
+            {r.phase === "paused" && <Button size="lg" variant="outline" onClick={r.resume}><Play /> Resume</Button>}
+            {(r.phase === "recording" || r.phase === "paused") && <Button size="lg" onClick={r.stop} className="bg-navy text-navy-foreground hover:bg-navy/90"><Square /> Stop recording</Button>}
+            {review && <>
+              <Button onClick={() => void save()} disabled={saving || discarding}><Save />{saving ? "Saving…" : "Save recording"}</Button>
+              <Button variant="ghost" disabled={saving || discarding} onClick={() => {
+                if (!window.confirm("Discard this recording? This cannot be undone.")) return;
+                setDiscarding(true); void r.discard().finally(() => setDiscarding(false));
+              }}><Trash2 /> Discard</Button>
+              {r.blobUrl && <Button asChild variant="outline"><a href={r.blobUrl} download={`${r.form.title.trim() || "ClassRecall recording"}.${r.blob?.type.includes("mp4") ? "mp4" : "webm"}`}><Download /> Download</a></Button>}
+            </>}
           </div>
+          {review && <div className="space-y-1 text-sm text-muted-foreground">
+            <p>Duration {fmtTime(r.secs)} · {((r.blob?.size ?? 0) / 1e6).toFixed(1)} MB</p>
+            <p className="text-xs">{r.draftReady ? "Unsaved review is backed up on this device. Return here to finish saving." : "Backing up your recording for review…"}</p>
+          </div>}
           <p className="text-xs text-muted-foreground">Recordings are stored only in this browser on this device.</p>
         </div>
       </div>
