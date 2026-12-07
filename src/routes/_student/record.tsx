@@ -8,6 +8,8 @@ import { courses, fmtTime } from "@/lib/data";
 import { validateRecording, type RecordingForm, type VideoQuality } from "@/lib/recording";
 import { actions, deleteRecordingDraft, deleteVideo, recordingStorageBytes, saveVideo, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { RecordingPermissionDialog } from "@/components/RecordingPermissionDialog";
+import { notify } from "@/lib/notifications";
 
 export const Route = createFileRoute("/_student/record")({
   head: () => ({
@@ -31,6 +33,8 @@ function Record() {
   const [discarding, setDiscarding] = useState(false);
   const [storage, setStorage] = useState<number>();
   const [quota, setQuota] = useState<number>();
+  const [permissionOpen, setPermissionOpen] = useState(true);
+  const reportedProblem = useRef<string | undefined>(undefined);
   const count = useStore((s) => s.recordings.length);
   const saved = useRef(false);
   const protectedRecording = r.locked || Boolean(r.blob && !r.draftReady) || saving;
@@ -47,6 +51,11 @@ function Record() {
     void recordingStorageBytes().then(setStorage).catch(() => {});
     if (navigator.storage?.estimate) void navigator.storage.estimate().then((s) => setQuota(s.quota)).catch(() => {});
   }, [count]);
+
+  useEffect(() => {
+    if (r.problem && r.problem !== reportedProblem.current) notify("error", "Recording error", r.problem);
+    reportedProblem.current = r.problem;
+  }, [r.problem]);
 
   const validate = () => {
     const next = validateRecording(r.form);
@@ -69,12 +78,12 @@ function Record() {
       metadataSaved = true;
       saved.current = true;
       try { await deleteRecordingDraft(); } catch { /* The saved lecture is already durable. */ }
-      toast.success("Recording saved to this device");
+      notify("success", "Recording saved", `“${r.form.title.trim()}” is ready to play on this device.`);
       await navigate({ to: "/lectures/$id", params: { id } });
     } catch {
       if (!metadataSaved) {
         void deleteVideo(id).catch(() => {});
-        toast.error("Could not save the recording. Your device storage may be full. Download a copy to keep it safe.");
+        notify("error", "Recording save failed", "Your device storage may be full. Download a copy to keep the recording safe.");
       }
       setSaving(false);
     }
@@ -85,6 +94,7 @@ function Record() {
 
   return (
     <div className="space-y-6">
+      <RecordingPermissionDialog open={permissionOpen && !r.busy && r.phase === "idle" && r.supported} onOpenChange={setPermissionOpen} onAllow={() => { void r.openCamera(); }} />
       <div>
         <h1 className="text-2xl font-bold text-navy">Record Lecture</h1>
         <p className="text-sm text-muted-foreground">Make sure you have your lecturer's permission before recording.</p>
@@ -146,7 +156,7 @@ function Record() {
                 <Camera className="h-8 w-8 text-cyan sm:h-10 sm:w-10" />
                 {r.supported ? <>
                   <p className="text-sm">{r.busy ? "Preparing camera…" : "Camera preview"}</p>
-                  <Button disabled={r.busy} onClick={() => void r.openCamera()} className="bg-cyan text-navy hover:bg-cyan/90">Enable camera & microphone</Button>
+                  <Button disabled={r.busy} onClick={() => setPermissionOpen(true)} className="bg-cyan text-navy hover:bg-cyan/90">{r.problem ? "Retry camera & microphone" : "Enable camera & microphone"}</Button>
                 </> : <p className="text-sm">Recording isn't supported in this browser. Try the latest Chrome, Edge, Firefox or Safari.</p>}
               </div>
             )}

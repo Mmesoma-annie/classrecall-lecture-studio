@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ClassRecall — Never Miss an Important Lecture Again" },
-      { name: "description", content: "Record classroom lectures, organise recordings, replay lessons and revise with transcripts, summaries and bookmarks." },
+      { name: "description", content: "Record classroom lectures, organise recordings, replay lessons and bookmark key moments. Transcripts and summaries are coming soon." },
       { property: "og:title", content: "ClassRecall — Never Miss an Important Lecture Again" },
       { property: "og:description", content: "Your lecture. Your time. Your learning." },
       { property: "og:type", content: "website" },

@@ -1,15 +1,17 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bookmark, Home, Info, LayoutDashboard, Library, Menu, Search, Video, X } from "lucide-react";
+import { Bookmark, Home, Info, LayoutDashboard, Library, Menu, Search, Users, Video, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
+import { NotificationBell } from "./NotificationBell";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/lectures", label: "My Lectures", icon: Library },
   { to: "/record", label: "Record Lecture", icon: Video },
   { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
+  { to: "/communities", label: "Communities", icon: Users },
   { to: "/about", label: "About", icon: Info },
   { to: "/", label: "Home page", icon: Home },
 ] as const;
@@ -65,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 grid h-16 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 border-b bg-card/90 px-4 backdrop-blur sm:gap-3 lg:flex">
+        <header className="sticky top-0 z-20 grid h-16 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-2 border-b bg-card/90 px-4 backdrop-blur sm:gap-3 lg:flex">
           <Button variant="ghost" size="icon" className="shrink-0 rounded-lg lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></Button>
           <form
             className="relative min-w-0 max-w-md flex-1"
@@ -86,6 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/record" aria-label="Record lecture" className="ml-auto flex shrink-0 items-center gap-2 rounded-xl bg-record px-3 py-2 text-sm font-semibold text-destructive-foreground hover:opacity-90">
             <span className="h-2 w-2 rounded-full bg-destructive-foreground" /> <span className="hidden sm:inline">Record</span>
           </Link>
+          <NotificationBell />
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-primary-foreground">NA</div>
         </header>
         <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-6">{children}</main>

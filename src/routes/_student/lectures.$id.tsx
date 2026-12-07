@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_student/lectures/$id")({
       { title: "Lecture — ClassRecall" },
       { name: "description", content: "Watch and revise a lecture." },
       { property: "og:title", content: "Lecture — ClassRecall" },
-      { property: "og:description", content: "Watch, read the transcript and bookmark key moments." },
+      { property: "og:description", content: "Replay your lecture and bookmark key moments. Transcription and summaries are future features." },
       { property: "og:type", content: "video.other" },
       { name: "twitter:card", content: "summary" },
     ],

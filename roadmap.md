@@ -8,3 +8,10 @@
 - [x] Reproduce and correct lecture details, tabs, cards and header overflow
 - [x] Verify saved recording playback, bookmarks, refresh, search and navigation at 320, 360, 375, 390, 430, 768, 1024 and 1440px; all pages fit without horizontal page scrolling
 - [x] Run existing recording and routing tests (15 passed)
+
+# Notifications, permissions and communities
+- [x] Device notification inbox, unread/read/clear actions, sound preference and real action pop-ups
+- [x] Branded camera permission introduction with Allow, Not Now and retry
+- [x] Communities navigation, categories and guidelines without fake shared activity
+- [x] Verify mobile/desktop notification controls at 320–1440px and recording/save/playback/edit/delete/refresh flows with a simulated camera; 26 tests pass. Physical camera hardware and audible sound quality remain unverified.
+- [ ] Real groups, messages, attachments and moderation: blocked by absent authenticated shared services; not part of the local-only implementation

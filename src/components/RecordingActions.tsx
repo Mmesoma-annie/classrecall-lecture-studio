@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { notify } from "@/lib/notifications";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -31,21 +31,21 @@ export function RecordingActions({ lecture, compact, onDeleted }: { lecture: Lec
     if (Object.keys(e).length) return;
     try {
       actions.updateRecording(lecture.id, { title: form.title.trim(), courseId: form.courseId, lecturer: form.lecturer.trim(), description: form.description.trim() });
-      toast.success("Recording updated");
+      notify("success", "Recording updated", `Details for “${form.title.trim()}” have been saved on this device.`);
       setEditing(false);
     } catch {
-      toast.error("Changes could not be saved. Your browser storage may be full.");
+      notify("error", "Recording update failed", "Changes could not be saved. Your browser storage may be full.");
     }
   };
   const remove = async () => {
     setBusy(true);
     try {
       await deleteRecording(lecture.id);
-      toast("Recording deleted");
+      notify("success", "Recording deleted", `“${lecture.title}” was removed from this device.`);
       setConfirming(false);
       onDeleted?.();
     } catch {
-      toast.error("The recording could not be deleted. Please try again.");
+      notify("error", "Recording deletion failed", "The recording could not be deleted. Please try again.");
     } finally { setBusy(false); }
   };
   const field = "h-10 w-full rounded-lg border bg-card px-3 text-sm";

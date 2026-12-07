@@ -37,3 +37,6 @@ use the editor.
 - Recorder lifecycle lives in a focused hook with browser-safe camera constraint helpers; camera replacement is allowed only outside a recording session to keep captured tracks stable.
 - Store a review draft under a reserved IndexedDB video-store key and block navigation until capture stops and the draft is durable; this preserves unsaved review footage without altering existing lecture metadata or bookmarks.
 - Constrain lecture grids with explicit shrinkable tracks and min-width: 0; only the tab navigation scrolls horizontally, so narrow screens retain access to all content without widening the page.
+- Keep device notifications in their own localStorage key and emit them after successful recording actions; notification persistence or audio failures must not change recording outcomes.
+- Permission introductions wrap the existing recorder's getUserMedia entry point without replacing its capture lifecycle; only an explicit Allow action requests initial access.
+- Communities is a public-to-device informational student route until real authenticated shared services exist; never simulate group membership or messages in localStorage.

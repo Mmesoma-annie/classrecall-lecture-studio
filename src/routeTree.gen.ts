@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudentRouteImport } from './routes/_student'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as StudentBookmarksRouteImport } from './routes/_student/bookmarks'
+import { Route as StudentCommunitiesRouteImport } from './routes/_student/communities'
 import { Route as StudentDashboardRouteImport } from './routes/_student/dashboard'
 import { Route as StudentRecordRouteImport } from './routes/_student/record'
 import { Route as StudentLecturesIndexRouteImport } from './routes/_student/lectures.index'
@@ -35,6 +36,11 @@ const AboutRoute = AboutRouteImport.update({
 const StudentBookmarksRoute = StudentBookmarksRouteImport.update({
   id: '/bookmarks',
   path: '/bookmarks',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentCommunitiesRoute = StudentCommunitiesRouteImport.update({
+  id: '/communities',
+  path: '/communities',
   getParentRoute: () => StudentRoute,
 } as any)
 const StudentDashboardRoute = StudentDashboardRouteImport.update({
@@ -62,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bookmarks': typeof StudentBookmarksRoute
+  '/communities': typeof StudentCommunitiesRoute
   '/dashboard': typeof StudentDashboardRoute
   '/record': typeof StudentRecordRoute
   '/lectures/$id': typeof StudentLecturesIdRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bookmarks': typeof StudentBookmarksRoute
+  '/communities': typeof StudentCommunitiesRoute
   '/dashboard': typeof StudentDashboardRoute
   '/record': typeof StudentRecordRoute
   '/lectures/$id': typeof StudentLecturesIdRoute
@@ -82,6 +90,7 @@ export interface FileRoutesById {
   '/_student': typeof StudentRouteWithChildren
   '/about': typeof AboutRoute
   '/_student/bookmarks': typeof StudentBookmarksRoute
+  '/_student/communities': typeof StudentCommunitiesRoute
   '/_student/dashboard': typeof StudentDashboardRoute
   '/_student/record': typeof StudentRecordRoute
   '/_student/lectures/$id': typeof StudentLecturesIdRoute
@@ -93,6 +102,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bookmarks'
+    | '/communities'
     | '/dashboard'
     | '/record'
     | '/lectures/$id'
@@ -102,6 +112,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bookmarks'
+    | '/communities'
     | '/dashboard'
     | '/record'
     | '/lectures/$id'
@@ -112,6 +123,7 @@ export interface FileRouteTypes {
     | '/_student'
     | '/about'
     | '/_student/bookmarks'
+    | '/_student/communities'
     | '/_student/dashboard'
     | '/_student/record'
     | '/_student/lectures/$id'
@@ -154,6 +166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentBookmarksRouteImport
       parentRoute: typeof StudentRoute
     }
+    '/_student/communities': {
+      id: '/_student/communities'
+      path: '/communities'
+      fullPath: '/communities'
+      preLoaderRoute: typeof StudentCommunitiesRouteImport
+      parentRoute: typeof StudentRoute
+    }
     '/_student/dashboard': {
       id: '/_student/dashboard'
       path: '/dashboard'
@@ -187,6 +206,7 @@ declare module '@tanstack/react-router' {
 
 interface StudentRouteChildren {
   StudentBookmarksRoute: typeof StudentBookmarksRoute
+  StudentCommunitiesRoute: typeof StudentCommunitiesRoute
   StudentDashboardRoute: typeof StudentDashboardRoute
   StudentRecordRoute: typeof StudentRecordRoute
   StudentLecturesIdRoute: typeof StudentLecturesIdRoute
@@ -195,6 +215,7 @@ interface StudentRouteChildren {
 
 const StudentRouteChildren: StudentRouteChildren = {
   StudentBookmarksRoute: StudentBookmarksRoute,
+  StudentCommunitiesRoute: StudentCommunitiesRoute,
   StudentDashboardRoute: StudentDashboardRoute,
   StudentRecordRoute: StudentRecordRoute,
   StudentLecturesIdRoute: StudentLecturesIdRoute,
