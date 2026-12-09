@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudentRouteImport } from './routes/_student'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as CompleteProfileRouteImport } from './routes/complete-profile'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as StudentBookmarksRouteImport } from './routes/_student/bookmarks'
 import { Route as StudentCommunitiesRouteImport } from './routes/_student/communities'
 import { Route as StudentDashboardRouteImport } from './routes/_student/dashboard'
@@ -40,9 +43,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const CompleteProfileRoute = CompleteProfileRouteImport.update({
+  id: '/complete-profile',
+  path: '/complete-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentBookmarksRoute = StudentBookmarksRouteImport.update({
@@ -80,7 +98,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
-  '/reset-password': typeof ResetPasswordRoute
+  '/complete-profile': typeof CompleteProfileRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/verify': typeof VerifyRoute
   '/bookmarks': typeof StudentBookmarksRoute
   '/communities': typeof StudentCommunitiesRoute
   '/dashboard': typeof StudentDashboardRoute
@@ -92,7 +113,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
-  '/reset-password': typeof ResetPasswordRoute
+  '/complete-profile': typeof CompleteProfileRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/verify': typeof VerifyRoute
   '/bookmarks': typeof StudentBookmarksRoute
   '/communities': typeof StudentCommunitiesRoute
   '/dashboard': typeof StudentDashboardRoute
@@ -106,7 +130,10 @@ export interface FileRoutesById {
   '/_student': typeof StudentRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
-  '/reset-password': typeof ResetPasswordRoute
+  '/complete-profile': typeof CompleteProfileRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/verify': typeof VerifyRoute
   '/_student/bookmarks': typeof StudentBookmarksRoute
   '/_student/communities': typeof StudentCommunitiesRoute
   '/_student/dashboard': typeof StudentDashboardRoute
@@ -120,7 +147,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
-    | '/reset-password'
+    | '/complete-profile'
+    | '/login'
+    | '/signup'
+    | '/verify'
     | '/bookmarks'
     | '/communities'
     | '/dashboard'
@@ -132,7 +162,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
-    | '/reset-password'
+    | '/complete-profile'
+    | '/login'
+    | '/signup'
+    | '/verify'
     | '/bookmarks'
     | '/communities'
     | '/dashboard'
@@ -145,7 +178,10 @@ export interface FileRouteTypes {
     | '/_student'
     | '/about'
     | '/auth'
-    | '/reset-password'
+    | '/complete-profile'
+    | '/login'
+    | '/signup'
+    | '/verify'
     | '/_student/bookmarks'
     | '/_student/communities'
     | '/_student/dashboard'
@@ -159,7 +195,10 @@ export interface RootRouteChildren {
   StudentRoute: typeof StudentRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
+  CompleteProfileRoute: typeof CompleteProfileRoute
+  LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
+  VerifyRoute: typeof VerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,11 +231,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
+    '/complete-profile': {
+      id: '/complete-profile'
+      path: '/complete-profile'
+      fullPath: '/complete-profile'
+      preLoaderRoute: typeof CompleteProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_student/bookmarks': {
@@ -270,7 +330,10 @@ const rootRouteChildren: RootRouteChildren = {
   StudentRoute: StudentRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
+  CompleteProfileRoute: CompleteProfileRoute,
+  LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
+  VerifyRoute: VerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

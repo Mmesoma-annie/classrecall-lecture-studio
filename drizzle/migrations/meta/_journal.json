@@ -15,6 +15,13 @@
       "when": 1796689365846,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796832354558,
+      "tag": "0002_otp_profiles_lecturer_approval",
+      "breakpoints": true
     }
   ]
 }

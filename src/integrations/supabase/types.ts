@@ -185,23 +185,35 @@ export type Database = {
         Row: {
           account_type: string
           created_at: string
+          department: string | null
           display_name: string
           id: string
+          lecturer_status: string
+          profile_completed: boolean
+          university: string | null
           username: string
         }
         ComputedFields: never
         Insert: {
           account_type?: string
           created_at?: string
+          department?: string | null
           display_name: string
           id: string
+          lecturer_status?: string
+          profile_completed?: boolean
+          university?: string | null
           username: string
         }
         Update: {
           account_type?: string
           created_at?: string
+          department?: string | null
           display_name?: string
           id?: string
+          lecturer_status?: string
+          profile_completed?: boolean
+          university?: string | null
           username?: string
         }
         Relationships: []
