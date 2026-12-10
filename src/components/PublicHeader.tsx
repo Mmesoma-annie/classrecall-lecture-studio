@@ -20,7 +20,8 @@ export function PublicHeader() {
         <Logo />
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">{links}</nav>
         <div className="flex items-center gap-2">
-          <Button asChild className="hidden sm:inline-flex"><Link to="/dashboard">Open app</Link></Button>
+          <Link to="/login" className="hidden text-sm font-medium hover:text-primary sm:inline">Log in</Link>
+          <Button asChild className="hidden sm:inline-flex"><Link to="/signup">Create account</Link></Button>
           <button className="rounded-lg p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
             {open ? <X /> : <Menu />}
           </button>
@@ -29,7 +30,9 @@ export function PublicHeader() {
       {open && (
         <nav className="flex flex-col gap-3 border-t px-4 py-4 text-sm font-medium md:hidden" onClick={() => setOpen(false)}>
           {links}
-          <Link to="/dashboard" className="text-primary">Open app →</Link>
+          <Link to="/login">Log in</Link>
+          <Link to="/signup" className="text-primary">Create account →</Link>
+          <Link to="/dashboard">Open app</Link>
         </nav>
       )}
     </header>

@@ -20,6 +20,7 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as StudentBookmarksRouteImport } from './routes/_student/bookmarks'
 import { Route as StudentCommunitiesRouteImport } from './routes/_student/communities'
 import { Route as StudentDashboardRouteImport } from './routes/_student/dashboard'
+import { Route as StudentLecturerRouteImport } from './routes/_student/lecturer'
 import { Route as StudentRecordRouteImport } from './routes/_student/record'
 import { Route as StudentLecturesIndexRouteImport } from './routes/_student/lectures.index'
 import { Route as StudentLecturesIdRouteImport } from './routes/_student/lectures.$id'
@@ -78,6 +79,11 @@ const StudentDashboardRoute = StudentDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => StudentRoute,
 } as any)
+const StudentLecturerRoute = StudentLecturerRouteImport.update({
+  id: '/lecturer',
+  path: '/lecturer',
+  getParentRoute: () => StudentRoute,
+} as any)
 const StudentRecordRoute = StudentRecordRouteImport.update({
   id: '/record',
   path: '/record',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/bookmarks': typeof StudentBookmarksRoute
   '/communities': typeof StudentCommunitiesRoute
   '/dashboard': typeof StudentDashboardRoute
+  '/lecturer': typeof StudentLecturerRoute
   '/record': typeof StudentRecordRoute
   '/lectures/$id': typeof StudentLecturesIdRoute
   '/lectures/': typeof StudentLecturesIndexRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/bookmarks': typeof StudentBookmarksRoute
   '/communities': typeof StudentCommunitiesRoute
   '/dashboard': typeof StudentDashboardRoute
+  '/lecturer': typeof StudentLecturerRoute
   '/record': typeof StudentRecordRoute
   '/lectures/$id': typeof StudentLecturesIdRoute
   '/lectures': typeof StudentLecturesIndexRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/_student/bookmarks': typeof StudentBookmarksRoute
   '/_student/communities': typeof StudentCommunitiesRoute
   '/_student/dashboard': typeof StudentDashboardRoute
+  '/_student/lecturer': typeof StudentLecturerRoute
   '/_student/record': typeof StudentRecordRoute
   '/_student/lectures/$id': typeof StudentLecturesIdRoute
   '/_student/lectures/': typeof StudentLecturesIndexRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/communities'
     | '/dashboard'
+    | '/lecturer'
     | '/record'
     | '/lectures/$id'
     | '/lectures/'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/communities'
     | '/dashboard'
+    | '/lecturer'
     | '/record'
     | '/lectures/$id'
     | '/lectures'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/_student/bookmarks'
     | '/_student/communities'
     | '/_student/dashboard'
+    | '/_student/lecturer'
     | '/_student/record'
     | '/_student/lectures/$id'
     | '/_student/lectures/'
@@ -280,6 +292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentDashboardRouteImport
       parentRoute: typeof StudentRoute
     }
+    '/_student/lecturer': {
+      id: '/_student/lecturer'
+      path: '/lecturer'
+      fullPath: '/lecturer'
+      preLoaderRoute: typeof StudentLecturerRouteImport
+      parentRoute: typeof StudentRoute
+    }
     '/_student/record': {
       id: '/_student/record'
       path: '/record'
@@ -308,6 +327,7 @@ interface StudentRouteChildren {
   StudentBookmarksRoute: typeof StudentBookmarksRoute
   StudentCommunitiesRoute: typeof StudentCommunitiesRoute
   StudentDashboardRoute: typeof StudentDashboardRoute
+  StudentLecturerRoute: typeof StudentLecturerRoute
   StudentRecordRoute: typeof StudentRecordRoute
   StudentLecturesIdRoute: typeof StudentLecturesIdRoute
   StudentLecturesIndexRoute: typeof StudentLecturesIndexRoute
@@ -317,6 +337,7 @@ const StudentRouteChildren: StudentRouteChildren = {
   StudentBookmarksRoute: StudentBookmarksRoute,
   StudentCommunitiesRoute: StudentCommunitiesRoute,
   StudentDashboardRoute: StudentDashboardRoute,
+  StudentLecturerRoute: StudentLecturerRoute,
   StudentRecordRoute: StudentRecordRoute,
   StudentLecturesIdRoute: StudentLecturesIdRoute,
   StudentLecturesIndexRoute: StudentLecturesIndexRoute,

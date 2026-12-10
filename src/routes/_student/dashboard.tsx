@@ -4,6 +4,7 @@ import { LectureCard, Thumb } from "@/components/LectureCard";
 import { Button } from "@/components/ui/button";
 import { courses, fmtTime } from "@/lib/data";
 import { useAllLectures, useStore } from "@/lib/store";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_student/dashboard")({
   head: () => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_student/dashboard")({
 });
 
 function Dashboard() {
+  const { profile } = useAuth();
   const all = useAllLectures();
   const history = useStore((s) => s.history);
   const moments = useStore((s) => s.moments);
@@ -40,8 +42,9 @@ function Dashboard() {
     <div className="space-y-8">
       <div className="grid gap-4 sm:flex sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-navy sm:text-3xl">Welcome back, Annie 👋</h1>
+          <h1 className="text-2xl font-bold text-navy sm:text-3xl">{profile ? `Welcome back, ${profile.display_name.split(" ")[0]} 👋` : "Welcome to ClassRecall 👋"}</h1>
           <p className="text-muted-foreground">Your lecture. Your time. Your learning.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Recordings are stored on this device only and are not synced to your account.</p>
         </div>
         <Button asChild className="bg-record hover:bg-record/90"><Link to="/record"><Video /> Record a lecture</Link></Button>
       </div>

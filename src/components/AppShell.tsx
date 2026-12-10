@@ -1,10 +1,11 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bookmark, Home, Info, LayoutDashboard, Library, Menu, Search, Users, Video, X } from "lucide-react";
+import { GraduationCap, Bookmark, Home, Info, LayoutDashboard, Library, Menu, Search, Users, Video, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { NotificationBell } from "./NotificationBell";
+import { AccountMenu } from "./AccountMenu";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -12,6 +13,7 @@ const nav = [
   { to: "/record", label: "Record Lecture", icon: Video },
   { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { to: "/communities", label: "Communities", icon: Users },
+  { to: "/lecturer", label: "Lecturer", icon: GraduationCap },
   { to: "/about", label: "About", icon: Info },
   { to: "/", label: "Home page", icon: Home },
 ] as const;
@@ -89,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="h-2 w-2 rounded-full bg-destructive-foreground" /> <span className="hidden sm:inline">Record</span>
           </Link>
           <NotificationBell />
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-primary-foreground">NA</div>
+          <AccountMenu />
         </header>
         <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
       </div>

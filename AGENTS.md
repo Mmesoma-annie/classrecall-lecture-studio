@@ -30,7 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## ClassRecall rules
-- All app data is client-side: metadata in localStorage via src/lib/store.ts, recorded video blobs in IndexedDB — MVP has no backend by request.
+- Recordings stay client-side (localStorage via src/lib/store.ts, video blobs in IndexedDB); Lovable Cloud backs only accounts and Communities. Why: no cloud video sync exists yet.
+- Sign-in is passwordless email OTP (signup/login -> verify -> complete-profile); lecturer privilege is profiles.lecturer_status='approved', settable only by admins via trigger. Why: users must not self-grant lecturer rights.
 - Student app pages live under the pathless `_student` layout (AppShell sidebar); landing and about use PublicHeader.
 - No transcript or summary text is shown until genuine speech-to-text exists; those features appear only as "coming soon". Why: sample text misrepresented recordings.
 - Only `local` recordings (made on this device) are editable/deletable; deleteRecording removes the IndexedDB video before metadata. Why: sample lectures are not the user's and a failed delete must not orphan data.
