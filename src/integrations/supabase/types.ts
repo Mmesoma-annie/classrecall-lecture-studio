@@ -257,6 +257,7 @@ export type Database = {
         Args: { _group: string; _user: string }
         Returns: boolean
       }
+      user_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
